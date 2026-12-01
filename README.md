@@ -21,7 +21,7 @@ The primary audience is Cambodians — in Battambang and beyond — who want to 
 
 **Stack:** Next.js (App Router) deployed on Vercel for the site; Supabase for auth, the Postgres database, and photo storage.
 
-**Data model** (the base tables were created in the Supabase dashboard; later schema changes live in [`db/migrations/`](./db/migrations/) and are run by hand in the SQL editor):
+**Data model** (the base tables and RLS policies were created in the Supabase dashboard; the policies are recorded in `000`, and later schema changes live in [`db/migrations/`](./db/migrations/) and are run by hand in the SQL editor):
 
 - `entries` — one row per recipe: `id`, `title` (Khmer), `title_en`, `ingredients`, `steps`, `ingredients_en`, `steps_en`, `source` (provenance/contributor, Khmer), `source_en`, `photo_url`, `owner` (→ `auth.users`), `status`, `created_at`.
 - `reviewers` — the allowlist of accounts permitted to approve or return submissions.
@@ -38,9 +38,11 @@ The primary audience is Cambodians — in Battambang and beyond — who want to 
 
 **Who can read/write what** (enforced as Postgres Row-Level Security policies on `entries` and the `photos` storage bucket, plus one RPC — see Section 4):
 
-- Public `SELECT` is limited to `status = 'published'`; a contributor can additionally see their own rows regardless of status.
-- `INSERT` requires `auth.uid() = owner`.
-- `UPDATE` / `DELETE` are restricted to the owning contributor; status transitions away from `pending`/`returned` are _not_ granted through this path (see Section 4).
+- `SELECT`: anyone can read `status = 'published'`. A signed-in owner can also read their own rows in any status, and a reviewer (`is_reviewer()`) can read every row, which is how `/review` lists pending entries.
+- `INSERT`: signed-in users only, with `auth.uid() = owner` and `status = 'pending'`, so nobody can insert an already-published entry.
+- `UPDATE`: owner only, and the row must stay `pending` after the edit, so editing a returned or published entry sends it back for review. A reviewer may save their own entry with another status. Reviewing other people's entries goes only through `review_entry` (see Section 4).
+- `DELETE`: owner only (`auth.uid() = owner`); a logged-out caller has no `uid` and can delete nothing.
+- The exact policies are recorded in [`000_rls_policies.sql`](./db/migrations/000_rls_policies.sql).
 - Storage reads are public (so recipe photos render for visitors); storage writes/deletes are restricted to the uploader's own `{user_id}/...` folder path.
 
 ## 4. Security decisions
@@ -87,18 +89,18 @@ Each entry in the archive carries a "Source / Contributor Name" field, shown on 
 
 The 10 published entries credit their sources by **place, not by named individual**. These are the credits as stored in the live `source_en` / `source` columns (checked 2026-12-01):
 
-| Dish          | Source (English)                     | Source (Khmer)        |
-| ------------- | ------------------------------------ | --------------------- |
-| Khor Mam      | Battambang                           | បាត់ដំបង                |
-| Kralan        | Roadside stalls on National Road 5   | តូបលក់តាមដងផ្លូវជាតិលេខ ៥  |
-| Song Vak      | Sangkae riverside kitchens           | ផ្ទះបាយតាមមាត់ទន្លេសង្កែ  |
-| Lort Jrouk    | Psar Boeung Chhouk noodle stalls     | តូបលក់មីនៅផ្សារបឹងឈូក       |
+| Dish          | Source (English)                     | Source (Khmer)                 |
+| ------------- | ------------------------------------ | ------------------------------ |
+| Khor Mam      | Battambang                           | បាត់ដំបង                       |
+| Kralan        | Roadside stalls on National Road 5   | តូបលក់តាមដងផ្លូវជាតិលេខ ៥      |
+| Song Vak      | Sangkae riverside kitchens           | ផ្ទះបាយតាមមាត់ទន្លេសង្កែ       |
+| Lort Jrouk    | Psar Boeung Chhouk noodle stalls     | តូបលក់មីនៅផ្សារបឹងឈូក          |
 | Larb Khmer    | Family tables across Battambang town | តុបាយគ្រួសារក្នុងក្រុងបាត់ដំបង |
-| Mee Kola      | Psar Boeung Chhouk noodle stalls     | តូបលក់មីនៅផ្សារបឹងឈូក       |
-| Teuk Kreung   | Ek Phnom village homes               | ផ្ទះអ្នកភូមិឯកភ្នំ          |
-| Num Banh Chok | Psar Nath morning market             | ផ្សារណាត់ពេលព្រឹក         |
-| Prahok Ktis   | Battambang town family tables        | តុបាយគ្រួសារក្រុងបាត់ដំបង    |
-| Amok Trey     | Sangkae riverside kitchens           | ផ្ទះបាយតាមមាត់ទន្លេសង្កែ  |
+| Mee Kola      | Psar Boeung Chhouk noodle stalls     | តូបលក់មីនៅផ្សារបឹងឈូក          |
+| Teuk Kreung   | Ek Phnom village homes               | ផ្ទះអ្នកភូមិឯកភ្នំ             |
+| Num Banh Chok | Psar Nath morning market             | ផ្សារណាត់ពេលព្រឹក              |
+| Prahok Ktis   | Battambang town family tables        | តុបាយគ្រួសារក្រុងបាត់ដំបង      |
+| Amok Trey     | Sangkae riverside kitchens           | ផ្ទះបាយតាមមាត់ទន្លេសង្កែ       |
 
 ## 7. Running it locally
 
