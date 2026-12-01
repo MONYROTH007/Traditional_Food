@@ -61,7 +61,7 @@ The primary audience is Cambodians — in Battambang and beyond — who want to 
 
 Two AI tools were used, one after the other:
 
-1. **Gemini Flash 3.8 in Antigravity** (Sprint 1 to 2026-11-07). Antigravity does not add a model trailer. From 2026-10-16 the Gemini commits are marked `[AI-assisted]` or `(AI-assisted)` in the subject line. Earlier ones (Sprint 1 and early Sprint 2) were not tagged, so the AI help in them is recorded only in [`JOURNAL.md`](./JOURNAL.md).
+1. **Gemini Flash 3.8 in Antigravity** (Sprint 1 to 2026-11-07). Antigravity does not add a model trailer. From 2026-10-16 the Gemini commits are marked `[AI-assisted]` or `(AI-assisted)` in the subject line. Earlier ones (Sprint 1 and early Sprint 2) were not tagged, so they cannot be counted from the git log.
 2. **Claude Code** in the terminal and the VS Code extension (from 2026-11-10). Each commit records the model in a `Co-Authored-By` trailer.
 
 The tagged split can be checked with:
@@ -156,7 +156,7 @@ This is a stock Next.js App Router project, so any Next-capable host works. On V
 - At least eight real entries, each with a credited source: ✅ 10 published, each with a source in Khmer and English (see Section 6)
 - Khmer renders on every screen a user meets, including the queue: ✅ `/`, `/recipes`, `/login`, `/contribute`, `/my-entries` and `/review` all render Khmer in Siemreap/Moul with no missing-glyph characters; `ReviewQueue.tsx` labels are Khmer
 - Works at phone width: ✅ headless Edge at 375 px and 1280 px, no horizontal overflow on any main page (2026-12-01)
-- No test entries, lorem ipsum or TODO comments in shipped pages: ✅ no lorem/TODO/FIXME in `app/` or `src/`; none of the 10 published entries is a test entry (the JOURNAL Entry 7 test entry is not public)
+- No test entries, lorem ipsum or TODO comments in shipped pages: ✅ no lorem/TODO/FIXME in `app/` or `src/`; none of the 10 published entries is a test entry (the stray test entry noted in the development journal is not public)
 - No console errors on the main pages: ✅ none on the six main pages at either width (headless Edge, 2026-12-01)
 - `jesseorndorff` is a collaborator on this repo: ✅
 - Supabase project restored and awake on: ✅ 2026-12-01 (the API answered)
