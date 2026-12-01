@@ -28,22 +28,6 @@ The primary audience is Cambodians — in Battambang and beyond — who want to 
 
 `ingredients_en` and `steps_en` are nullable English translations added by [`001_bilingual_entries.sql`](./db/migrations/001_bilingual_entries.sql). By design the Khmer text in `ingredients` / `steps` is required and authoritative, and a null translation simply means the English reader sees the Khmer original. The app also tolerates those columns not existing yet, saving without them if `001` has not been run.
 
-> **How the bilingual columns came to be.** The body and credit columns were
-> originally filled in English — `ingredients`, `steps` and `source` held
-> English text while the `_en` columns did not exist. The cause was the
-> contribute form: it labelled the title "Dish Name in Khmer" (so every title
-> is correctly Khmer) but labelled the bodies only "Ingredients" / "Cooking
-> Steps", so contributors filled them in English. Those labels now state the
-> language, and migrations `002`–`005` moved the English into the `_en`
-> columns and wrote Khmer into the base columns. All 10 published entries are
-> now bilingual in both body and credit.
->
-> **The Khmer in `003` and `005` is AI-written translation, not a
-> transcription of what the credited cooks and markets said.** Since every
-> entry is attributed to a named source, it is worth having a Khmer speaker
-> read those two files — particularly the village and market names in `005`.
-> The English is preserved in the `_en` columns either way.
-
 **Three entry statuses**, surfaced everywhere with bilingual badges:
 
 | Status      | Meaning                                     | Who sees it                                                             |
@@ -75,19 +59,27 @@ The primary audience is Cambodians — in Battambang and beyond — who want to 
 
 ### Which models, and through what
 
-All AI work went through **Claude Code** in the terminal and the VS Code extension — no Cline. Three models were used, and each commit records which one in a `Co-Authored-By` trailer, so the split is auditable with:
+Two AI tools were used, one after the other:
+
+1. **Gemini Flash 3.8 in Antigravity** (Sprint 1 to 2026-11-07). Antigravity does not add a model trailer. From 2026-10-16 the Gemini commits are marked `[AI-assisted]` or `(AI-assisted)` in the subject line. Earlier ones (Sprint 1 and early Sprint 2) were not tagged, so the AI help in them is recorded only in [`JOURNAL.md`](./JOURNAL.md).
+2. **Claude Code** in the terminal and the VS Code extension (from 2026-11-10). Each commit records the model in a `Co-Authored-By` trailer.
+
+The tagged split can be checked with:
 
 ```sh
-git log --format='%b' | grep 'Co-Authored-By' | sed 's/.*: //;s/ <.*//' | sort | uniq -c
+git log --format='%s' | grep -ci 'ai-assisted'          # Gemini commits
+git log --format='%(trailers:key=Co-Authored-By,valueonly)' | sed 's/ <.*//' | grep . | sort | uniq -c   # Claude commits
 ```
 
-| Model                          | Commits | What it was used for                                                                                                                                                                                                | Keep using it?                                                                                    |
-| ------------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| **Claude Opus 5 (1M context)** | 9       | Multi-step work where the cause could be in the code, the database or the font metrics: the bilingual architecture, the headless-browser audit, the database forensics, the five migrations, the Khmer translations | **Yes.** Held the whole codebase plus live DB state across long chases that crossed several files |
-| **Claude Fable 5**             | 3       | Small scoped edits and quick factual answers — font swaps, "which font is this", one-line diagnoses                                                                                                                 | **Yes, for that only.** Fast and cheap when the change is one or two lines                        |
-| **Claude Sonnet 5**            | 2       | Mechanical, well-specified work: the README rewrite, deleting dead files and dependencies                                                                                                                           | **Yes.** Fine when the task is clear and the risk is low                                          |
+| Model                          | Tool        | Commits                                  | What it was used for                                                                                                                                                                                                                                                                                                                                                          | Keep using it?                                                                                    |
+| ------------------------------ | ----------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| **Gemini Flash 3.8**           | Antigravity | 16 tagged, plus untagged Sprint 1–2 work | Sprint 1: CSS design tokens, layout scaffolding, the heritage recipe dataset. Sprint 2: Supabase schema, auth, photo upload and RLS policies. Sprint 2–3: the review queue and `pending` status flow, resubmitting edited entries, contributor attribution on cards, the detail page, the queue and the forms, guest navigation, plus the development journal and Sprint docs | **No.** Replaced by Claude Code from 2026-11-10                                                   |
+| **Claude Opus 5 (1M context)** | Claude Code | 11                                       | Multi-step work where the cause could be in the code, the database or the font metrics: the bilingual architecture, the headless-browser audit, the database forensics, the five migrations, the Khmer translations                                                                                                                                                           | **Yes.** Held the whole codebase plus live DB state across long chases that crossed several files |
+| **Claude Fable 5**             | Claude Code | 3                                        | Small scoped edits and quick factual answers: font swaps, "which font is this", one-line diagnoses                                                                                                                                                                                                                                                                            | **Yes, for that only.** Fast and cheap when the change is one or two lines                        |
+| **Claude Sonnet 5**            | Claude Code | 2                                        | Mechanical, well-specified work: the README rewrite, deleting dead files and dependencies                                                                                                                                                                                                                                                                                     | **Yes.** Fine when the task is clear and the risk is low                                          |
+| **Claude Opus 5.5**            | Claude Code | 2                                        | Checking the live site against the submission checklist, filling in this README and rewriting this section                                                                                                                                                                                                                                                                    | **Yes.**                                                                                          |
 
-16 commits are additionally marked `AI-assisted` in the subject line, carried over from the Sprint 1–3 convention.
+The Khmer recipe text and source credits in migrations `003` and `005` were translated by Claude and then checked by a native Khmer speaker.
 
 ## 6. Sources and credits
 
