@@ -125,6 +125,7 @@ function splitSteps(text: string | null | undefined): string[] {
     : [];
 }
 
+//Convert database columns into searchable fields
 export function mapEntryToRecipe(entry: EntryRow): Recipe {
   const ingredientsList = splitIngredients(entry.ingredients);
   const instructionsList = splitSteps(entry.steps);

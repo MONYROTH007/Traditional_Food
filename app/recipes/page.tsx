@@ -32,6 +32,7 @@ export default function RecipesPage() {
         const { data, error } = await supabase
           .from("entries")
           .select("*")
+          //where is published-only enforced
           .eq("status", "published")
           .order("created_at", { ascending: false });
 
@@ -54,6 +55,7 @@ export default function RecipesPage() {
 
   const categories = ["All", ...RECIPE_CATEGORIES];
 
+  //filter recipe
   const filteredRecipes = useMemo(() => {
     return recipesList.filter((r) => {
       const matchesCategory =
@@ -77,6 +79,7 @@ export default function RecipesPage() {
     });
   }, [recipesList, searchQuery, selectedCategory]);
 
+  //dsiplay
   const totalPages = Math.ceil(filteredRecipes.length / PER_PAGE);
   const safePage = Math.min(page, Math.max(1, totalPages));
   const shown = filteredRecipes.slice(
@@ -128,6 +131,7 @@ export default function RecipesPage() {
           </Link>
         </div>
 
+        {/* search */}
         <div className="mt-8 flex flex-col gap-5 border-y border-border py-6">
           <div className="relative w-full max-w-md">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
