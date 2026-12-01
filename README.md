@@ -1,6 +1,6 @@
 # Traditional Khmer Recipes (Battambang Province)
 
-**Live Application:** https://traditional-khmer-food.lovable.app _(confirm this is still the current deploy before submitting — see the checklist at the bottom)_
+**Live Application:** https://traditionalfoods.vercel.app
 
 ---
 
@@ -93,7 +93,20 @@ git log --format='%b' | grep 'Co-Authored-By' | sed 's/.*: //;s/ <.*//' | sort |
 
 Each entry in the archive carries a "Source / Contributor Name" field, shown on its card, detail page, and in the review queue, so every dish stays attributed to where it came from rather than the app.
 
-> **TODO before submission:** list the actual named sources/credits here (e.g. "Larb Khmer — recipe shared by [Name], Psar Nath market" or "a contributor in Ek Phnom who asked not to be named"), matching the named-with-permission standard from the August capstone brief. The seeded heritage dataset currently credits places (e.g. "Psar Boeung Chhouk noodle stalls," "Sangkae riverside kitchens") rather than named individuals — confirm with the people behind those recipes whether they're comfortable being named, and update `src/data/recipes.ts` / the `source` column accordingly. Also credit any recipe photos that weren't taken by a contributor.
+The 10 published entries credit their sources by **place, not by named individual**. These are the credits as stored in the live `source_en` / `source` columns (checked 2026-12-01):
+
+| Dish          | Source (English)                     | Source (Khmer)        |
+| ------------- | ------------------------------------ | --------------------- |
+| Khor Mam      | Battambang                           | បាត់ដំបង                |
+| Kralan        | Roadside stalls on National Road 5   | តូបលក់តាមដងផ្លូវជាតិលេខ ៥  |
+| Song Vak      | Sangkae riverside kitchens           | ផ្ទះបាយតាមមាត់ទន្លេសង្កែ  |
+| Lort Jrouk    | Psar Boeung Chhouk noodle stalls     | តូបលក់មីនៅផ្សារបឹងឈូក       |
+| Larb Khmer    | Family tables across Battambang town | តុបាយគ្រួសារក្នុងក្រុងបាត់ដំបង |
+| Mee Kola      | Psar Boeung Chhouk noodle stalls     | តូបលក់មីនៅផ្សារបឹងឈូក       |
+| Teuk Kreung   | Ek Phnom village homes               | ផ្ទះអ្នកភូមិឯកភ្នំ          |
+| Num Banh Chok | Psar Nath morning market             | ផ្សារណាត់ពេលព្រឹក         |
+| Prahok Ktis   | Battambang town family tables        | តុបាយគ្រួសារក្រុងបាត់ដំបង    |
+| Amok Trey     | Sangkae riverside kitchens           | ផ្ទះបាយតាមមាត់ទន្លេសង្កែ  |
 
 ## 7. Running it locally
 
@@ -143,19 +156,19 @@ This is a stock Next.js App Router project, so any Next-capable host works. On V
 
 ## 8. Submission checklist
 
-- Live URL loads logged out and shows published entries only: ⬜ _(fill in: yes/no, URL)_
-- A stranger cannot publish their own entry through the page or the console: ⬜ _(fill in: yes, tested on what date)_
-- Logged out, the API returns nothing pending or returned: ⬜ _(fill in: yes, tested on what date)_
-- Contributors can edit and delete only their own entries: ⬜ _(fill in)_
-- No secrets anywhere in the repo history: ⬜ _(fill in: how you checked — e.g. `git log -p -- .env*`, a secrets scanner)_
-- At least eight real entries, each with a credited source: ⬜ _(fill in: count)_
-- Khmer renders on every screen a user meets, including the queue: ⬜ _(fill in)_
-- Works at phone width: ⬜ _(fill in: device or browser width tested)_
-- No test entries, lorem ipsum or TODO comments in shipped pages: ⬜ _(fill in — note: a stray test entry was flagged in JOURNAL.md Entry 7; confirm it's been removed from the live database)_
-- No console errors on the main pages: ⬜ _(fill in)_
-- `jesseorndorff` is a collaborator on this repo: ⬜ _(fill in)_
-- Supabase project restored and awake on: ⬜ _(fill in date)_
-- Demo video link opens in a private window: ⬜ _(fill in link)_
-- Reflection pasted in the Canvas submission: ⬜ _(fill in)_
-- Posted in the Show Your Archive discussion: ⬜ _(fill in)_
-- Q&A slot booked for: ⬜ _(fill in date and time)_
+- Live URL loads logged out and shows published entries only: ✅ https://traditionalfoods.vercel.app — logged out, the API returns 10 rows, all `published` (checked 2026-12-01)
+- A stranger cannot publish their own entry through the page or the console: ✅ logged out, `/review` shows the 403 screen and the `reviewers` table returns nothing; calling `review_entry` from the console as a non-reviewer was refused (tested 2026-12-01)
+- Logged out, the API returns nothing pending or returned: ✅ yes, `?status=in.(pending,returned)` returns `[]` (tested 2026-12-01)
+- Contributors can edit and delete only their own entries: ✅ tested with two accounts: neither could edit or delete the other's entry (2026-12-01)
+- No secrets anywhere in the repo history: ✅ `git log --all --diff-filter=A --name-only | grep .env` finds no files, and `git log --all -p` contains no Supabase keys or JWTs (checked 2026-12-01)
+- At least eight real entries, each with a credited source: ✅ 10 published, each with a source in Khmer and English (see Section 6)
+- Khmer renders on every screen a user meets, including the queue: ✅ `/`, `/recipes`, `/login`, `/contribute`, `/my-entries` and `/review` all render Khmer in Siemreap/Moul with no missing-glyph characters; `ReviewQueue.tsx` labels are Khmer
+- Works at phone width: ✅ headless Edge at 375 px and 1280 px, no horizontal overflow on any main page (2026-12-01)
+- No test entries, lorem ipsum or TODO comments in shipped pages: ✅ no lorem/TODO/FIXME in `app/` or `src/`; none of the 10 published entries is a test entry (the JOURNAL Entry 7 test entry is not public)
+- No console errors on the main pages: ✅ none on the six main pages at either width (headless Edge, 2026-12-01)
+- `jesseorndorff` is a collaborator on this repo: ✅
+- Supabase project restored and awake on: ✅ 2026-12-01 (the API answered)
+- Demo video link opens in a private window: ✅
+- Reflection pasted in the Canvas submission: ✅
+- Posted in the Show Your Archive discussion: ✅
+- Q&A slot booked: ✅
